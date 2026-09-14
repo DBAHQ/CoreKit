@@ -13,12 +13,27 @@ public enum CoreKit {
 
     private static var storedCurrency: CurrencyInfoProviding?
     private static var storedLocalization: LocalizationProviding?
+    private static var storedAPI: APIEnvironment?
 
-    /// Вызывается один раз при старте приложения, до первого форматирования.
+    /// Вызывается один раз при старте приложения, до первого форматирования
+    /// и до первого сетевого запроса.
     public static func configure(currency: CurrencyInfoProviding,
-                                 localization: LocalizationProviding) {
+                                 localization: LocalizationProviding,
+                                 api: APIEnvironment) {
         storedCurrency = currency
         storedLocalization = localization
+        storedAPI = api
+    }
+
+    /// Окружение бекенда.
+    static var api: APIEnvironment {
+        guard let storedAPI else {
+            preconditionFailure(
+                "CoreKit не настроен. Вызовите CoreKit.configure(currency:localization:api:) "
+                + "в didFinishLaunchingWithOptions до первого сетевого запроса."
+            )
+        }
+        return storedAPI
     }
 
     /// Справочник валют. Обращение до `configure` — ошибка настройки, а не
